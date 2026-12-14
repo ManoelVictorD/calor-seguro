@@ -1,5 +1,13 @@
 # Changelog
 
+## Não lançado — segurança (auditoria quíntupla 14/12/2026)
+
+- Webhook só local por parse estrito de host no firmware e no simulador
+  (hostname com prefixo de IP, userinfo e 172 fora de 16–31 reprovam).
+- MQTT remoto só com TLS + CA e credencial por dispositivo; sem TLS,
+  só broker na LAN. Wi-Fi não-bloqueante; parser de comando MQTT
+  estrito (corrige o bug do `minutes`); escape JSON do nome do aparelho.
+
 ## 1.0.0 — 2026-12-14
 
 - Lançamento: firmware ESP32 + SHT31 (I2C com CRC), índice de calor

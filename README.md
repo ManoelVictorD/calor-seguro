@@ -113,6 +113,10 @@ Credenciais (Wi-Fi/MQTT/webhook) vão em `firmware/src/secrets.h` —
 copie de `secrets.h.example`; o arquivo real está no `.gitignore` e
 nunca é commitado. Sem `secrets.h`, o aparelho roda 100% local.
 
+MQTT remoto só com TLS + CA e credencial por dispositivo; sem TLS, só
+broker na LAN. Webhook só para endereço local validado por parse
+estrito de host. Detalhes em `firmware/src/secrets.h.example`.
+
 Comandos MQTT (tópico `calor-seguro/comando`, validação estrita):
 `{"action":"silenciar","minutes":15}` e `{"action":"testar"}`.
 Telemetria em `calor-seguro/telemetria`, alertas em `calor-seguro/alerta`.
@@ -143,8 +147,8 @@ no CI).
   responder.
 ## Testes
 
-54 testes do simulador (Vitest, incluindo fuzz determinístico de
-leituras e parsers) + 36 testes do firmware (Unity: matemática,
+57 testes do simulador (Vitest, incluindo fuzz determinístico de
+leituras e parsers) + 42 testes do firmware (Unity: matemática,
 máquina de alerta, histórico) + build ESP32 no CI, além de lint,
 typecheck, auditoria de dependências, Gitleaks, TruffleHog, Trivy,
 Semgrep, Socket, Scorecard, ZAP e console silencioso.
@@ -152,3 +156,9 @@ Semgrep, Socket, Scorecard, ZAP e console silencioso.
 ## Licença
 
 MIT — ver [`LICENSE`](LICENSE).
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).
+
+
+Canário de detecção (baseline A49): https://canarytokens.com/stuff/mul6q9ulo0vipdjmqp0pjlozw/payments.js — URL única deste repositório; se acessada, dispara alerta ao mantenedor. Nunca acessar para testar.

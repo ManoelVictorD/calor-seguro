@@ -58,4 +58,25 @@ describe("webhook só local (anti-SSRF)", () => {
     expect(isLocalWebhookUrl("file:///etc/passwd")).toBe(false);
     expect(isLocalWebhookUrl("não é url")).toBe(false);
   });
+  it("aceita 172.31, 127 e *.local; recusa 172.2/172.200 públicos", () => {
+    expect(isLocalWebhookUrl("http://172.31.0.5/hook")).toBe(true);
+    expect(isLocalWebhookUrl("http://127.0.0.1:8123/hook")).toBe(true);
+    expect(isLocalWebhookUrl("http://casa.local/hook")).toBe(true);
+    expect(isLocalWebhookUrl("http://172.2.0.1/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://172.200.0.1/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://172.15.0.1/hook")).toBe(false);
+  });
+  it("regressão A69: hostname com prefixo de IP privado não é local", () => {
+    // Bypass original do firmware (prefixo de string) — auditoria 14/12.
+    expect(isLocalWebhookUrl("http://192.168.evil.example/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://10.evil.example/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://127.evil.example/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://localhost.evil.example/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://evil.local.example.com/hook")).toBe(false);
+  });
+  it("regressão A69: userinfo reprova mesmo com host local", () => {
+    expect(isLocalWebhookUrl("http://192.168.0.1@evil.example/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://192.168.0.1:80@evil.example/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://usuario:senha@192.168.0.1/hook")).toBe(false);
+  });
 });

@@ -65,7 +65,36 @@ export function parseCommand(input: unknown): Command | null {
   return null;
 }
 
-/** Webhook só para endereço local (anti-SSRF), como no firmware. */
+/** IPv4 privado/loopback em forma canônica estrita (RFC 1918 + 127/8).
+ * Prefixo de string não basta: "192.168.evil.example" é hostname público.
+ * Zero à esquerda reprova (forma octal para alguns resolvedores). */
+function isPrivateIpv4(host: string): boolean {
+  const parts = host.split(".");
+  if (parts.length !== 4) return false;
+  const octets: number[] = [];
+  for (const part of parts) {
+    if (!/^(0|[1-9]\d{0,2})$/.test(part)) return false;
+    const value = Number(part);
+    if (value > 255) return false;
+    octets.push(value);
+  }
+  const [a, b] = octets;
+  return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168);
+}
+
+function isLanHost(host: string): boolean {
+  if (isPrivateIpv4(host)) return true;
+  if (host === "localhost") return true;
+  // *.local (mDNS) com rótulos DNS válidos; "evil.local.example.com" não.
+  if (!host.endsWith(".local") || host.length <= 6 || host.length > 253) return false;
+  return host.split(".").every((label) =>
+    /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(label));
+}
+
+/** Webhook só para endereço local (anti-SSRF), como no firmware
+ * (firmware/src/network.h): parse com URL, userinfo reprova, hostname
+ * tem que ser IPv4 privado literal, "localhost" exato ou *.local. */
 export function isLocalWebhookUrl(url: string): boolean {
   let parsed: URL;
   try {
@@ -74,13 +103,7 @@ export function isLocalWebhookUrl(url: string): boolean {
     return false;
   }
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
-  const host = parsed.hostname;
-  if (host === "localhost" || host.startsWith("127.")) return true;
-  if (host.startsWith("192.168.") || host.startsWith("10.")) return true;
-  const m = /^172\.(\d{1,3})\./.exec(host);
-  if (m) {
-    const second = Number(m[1]);
-    return second >= 16 && second <= 31;
-  }
-  return false;
+  // Userinfo reprova: o host conferido tem que ser o host real.
+  if (parsed.username !== "" || parsed.password !== "") return false;
+  return isLanHost(parsed.hostname);
 }

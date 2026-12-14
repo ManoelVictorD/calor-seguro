@@ -14,7 +14,13 @@
 // - Silenciar (botão ou MQTT) só cala o buzzer por até 30 min
 //   (10 min em perigo extremo); o LED continua e o silêncio expira.
 // - Nenhuma credencial no código: secrets.h (nunca commitado).
-// - Webhook só para endereço local (192.168/10/172.16-31/localhost).
+// - Webhook só para endereço local validado por parse estrito de host
+//   (IPv4 privado/loopback literal, localhost exato ou *.local; nunca
+//   prefixo de string, nunca userinfo — ver network.h).
+// - MQTT: broker remoto só com TLS + CA (sem setInsecure) e credencial
+//   por dispositivo; sem TLS, só broker na LAN. Quem publica no tópico
+//   de comando pode silenciar o buzzer por minutos — restrinja o tópico
+//   por ACL no broker (ver secrets.h.example).
 // - Alimentação 5 V USB; sensor longe de sol direto e de fonte de calor.
 //
 // Pinos (docs/fiacao.md):
@@ -26,14 +32,17 @@
 #include <PubSubClient.h>
 #include <WiFi.h>
 #include <WiFiClient.h>
+#include <WiFiClientSecure.h>
 #include <Wire.h>
 
 #include <cstdio>
 #include <cstring>
 
 #include "alert.h"
+#include "command.h"
 #include "heat.h"
 #include "history.h"
+#include "network.h"
 
 #if __has_include("secrets.h")
 #include "secrets.h"
@@ -44,8 +53,23 @@
 #define MQTT_PORT 1883
 #define MQTT_USER ""
 #define MQTT_PASSWORD ""
+#define MQTT_USE_TLS 0
+#define MQTT_CA_CERT ""
 #define ALERT_WEBHOOK_URL ""
+#define WEBHOOK_CA_CERT ""
 #define DEVICE_NAME "galpao"
+#endif
+
+// secrets.h antigo (sem os campos de TLS) continua compilando: o padrão
+// é sem TLS, o que restringe broker/webhook à LAN.
+#ifndef MQTT_USE_TLS
+#define MQTT_USE_TLS 0
+#endif
+#ifndef MQTT_CA_CERT
+#define MQTT_CA_CERT ""
+#endif
+#ifndef WEBHOOK_CA_CERT
+#define WEBHOOK_CA_CERT ""
 #endif
 
 using namespace calorseguro;
@@ -66,7 +90,13 @@ static constexpr unsigned long kHistoryIntervalMs = 5UL * 60000UL;
 static constexpr unsigned long kBuzzerRepeatMs = 60000UL;
 
 static WiFiClient wifi_client;
+static WiFiClientSecure wifi_client_secure;
 static PubSubClient mqtt_client(wifi_client);
+static bool mqtt_config_ok = false;
+static bool webhook_config_ok = false;
+static unsigned long next_wifi_attempt_ms = 0;
+static unsigned long next_mqtt_attempt_ms = 0;
+static unsigned long mqtt_backoff_ms = 15000UL;
 static AlertController controller;
 static HeatHistory history;
 static unsigned long last_read_ms = 0;
@@ -152,26 +182,38 @@ static void BuzzerPattern() {
   }
 }
 
-static bool IsLocalUrl(const char* url) {
-  const char* host = std::strstr(url, "://");
-  if (host == nullptr) return false;
-  host += 3;
-  return std::strncmp(host, "192.168.", 8) == 0 || std::strncmp(host, "10.", 3) == 0 ||
-         std::strncmp(host, "172.16.", 7) == 0 || std::strncmp(host, "172.17.", 7) == 0 ||
-         std::strncmp(host, "172.18.", 7) == 0 || std::strncmp(host, "172.19.", 7) == 0 ||
-         std::strncmp(host, "172.2", 5) == 0 || std::strncmp(host, "172.30.", 7) == 0 ||
-         std::strncmp(host, "172.31.", 7) == 0 || std::strncmp(host, "localhost", 9) == 0 ||
-         std::strncmp(host, "127.", 4) == 0;
+// Rede segura (padrão agua-justa): TLS com CA fixada ou só LAN, nunca
+// texto claro remoto nem setInsecure. Configuração recusada desliga só
+// a rede — o alerta local (LED + buzzer) continua.
+static void ValidateNetworkConfig() {
+  mqtt_config_ok = MqttConfigAllowed(MQTT_BROKER, MQTT_USE_TLS != 0,
+                                      MQTT_CA_CERT[0] != '\0', MQTT_USER,
+                                      MQTT_PASSWORD);
+  if (MQTT_USE_TLS && mqtt_config_ok) {
+    wifi_client_secure.setCACert(MQTT_CA_CERT);
+    wifi_client_secure.setHandshakeTimeout(5);
+    mqtt_client.setClient(wifi_client_secure);
+  }
+  if (!mqtt_config_ok && MQTT_BROKER[0] != '\0') {
+    Serial.println("calor-seguro: MQTT recusado — remoto exige TLS com CA e credencial; sem TLS, só broker na LAN.");
+  }
+  webhook_config_ok = ALERT_WEBHOOK_URL[0] != '\0' &&
+                      IsLocalWebhookUrl(ALERT_WEBHOOK_URL, WEBHOOK_CA_CERT[0] != '\0');
+  if (!webhook_config_ok && ALERT_WEBHOOK_URL[0] != '\0') {
+    Serial.println("calor-seguro: webhook recusado — só endereço local (https exige WEBHOOK_CA_CERT).");
+  }
 }
 
 static void PublishTelemetry() {
   if (!mqtt_client.connected()) return;
-  char payload[320];
+  char device[128];
+  JsonEscape(DEVICE_NAME, device, sizeof(device));
+  char payload[384];
   std::snprintf(payload, sizeof(payload),
                 "{\"deviceId\":\"%s\",\"tempC\":%.1f,\"rhPct\":%.0f,"
                 "\"heatIndexC\":%.1f,\"level\":\"%s\",\"sensorFault\":%s,"
                 "\"wbgtEstimateC\":%.1f,\"ts\":%lu}",
-                DEVICE_NAME, controller.temp_c(), controller.rh_pct(),
+                device, controller.temp_c(), controller.rh_pct(),
                 controller.heat_index_c(), LevelName(controller.level()),
                 controller.sensor_fault() ? "true" : "false",
                 WbgtIndoorEstimateC(controller.temp_c(), controller.rh_pct()),
@@ -190,65 +232,90 @@ static void SendAlert() {
                   LevelName(controller.level()), controller.temp_c(),
                   controller.rh_pct(), controller.heat_index_c());
   }
+  char escaped[768];
+  JsonEscape(message, escaped, sizeof(escaped));
   if (mqtt_client.connected()) {
-    char payload[384];
+    char payload[896];
     std::snprintf(payload, sizeof(payload),
                   "{\"evento\":\"calor\",\"nivel\":\"%s\",\"falhaSensor\":%s,\"mensagem\":\"%s\"}",
                   LevelName(controller.level()),
-                  controller.sensor_fault() ? "true" : "false", message);
+                  controller.sensor_fault() ? "true" : "false", escaped);
     mqtt_client.publish(kTopicAlert, payload, true);
   }
-  if (ALERT_WEBHOOK_URL[0] != '\0' && IsLocalUrl(ALERT_WEBHOOK_URL) &&
-      WiFi.status() == WL_CONNECTED) {
+  if (webhook_config_ok && WiFi.status() == WL_CONNECTED) {
     HTTPClient http;
+    http.setConnectTimeout(3000);
     http.setTimeout(3000);
-    if (http.begin(ALERT_WEBHOOK_URL)) {
-      http.addHeader("Content-Type", "application/json");
-      char body[320];
-      std::snprintf(body, sizeof(body), "{\"text\":\"%s\"}", message);
-      (void)http.POST(reinterpret_cast<uint8_t*>(body), std::strlen(body));
-      http.end();
+    bool begun = false;
+    WiFiClientSecure secure;
+    if (std::strncmp(ALERT_WEBHOOK_URL, "https://", 8) == 0) {
+      secure.setCACert(WEBHOOK_CA_CERT);
+      secure.setHandshakeTimeout(5);
+      begun = http.begin(secure, ALERT_WEBHOOK_URL);
+    } else {
+      begun = http.begin(ALERT_WEBHOOK_URL);
     }
+    if (begun) {
+      http.addHeader("Content-Type", "application/json");
+      char body[800];
+      std::snprintf(body, sizeof(body), "{\"text\":\"%s\"}", escaped);
+      (void)http.POST(reinterpret_cast<uint8_t*>(body), std::strlen(body));
+    }
+    http.end();
   }
 }
 
-// Comandos MQTT (validação estrita — ver simulator/src/telemetry.ts):
+// Comandos MQTT (parser estrito em command.h, espelhando o simulador):
 // {"action":"silenciar","minutes":15} | {"action":"testar"}
+// Chave extra/duplicada, tipo errado ou ação desconhecida = nada acontece.
 static void OnMqttMessage(char* /*topic*/, uint8_t* payload, unsigned int length) {
   if (length == 0 || length > 512) return;
   char buf[513];
   std::memcpy(buf, payload, length);
   buf[length] = '\0';
-  if (std::strstr(buf, "\"silenciar\"") != nullptr) {
-    const char* m = std::strstr(buf, "\"minutes\"");
-    long minutes = 15;
-    if (m != nullptr) minutes = std::strtol(m + 9, nullptr, 10);
-    if (minutes > 0 && minutes <= 120) {
-      controller.Silence(static_cast<uint16_t>(minutes), millis());
-    }
-  } else if (std::strstr(buf, "\"testar\"") != nullptr) {
+  const ParsedCommand parsed = ParseMqttCommand(buf);
+  if (parsed.command == MqttCommand::kSilence) {
+    controller.Silence(static_cast<uint16_t>(parsed.minutes), millis());
+  } else if (parsed.command == MqttCommand::kTest) {
     Beep(660, 150);
     PublishTelemetry();
   }
 }
 
-static void ConnectWifi() {
-  if (WIFI_SSID[0] == '\0' || WiFi.status() == WL_CONNECTED) return;
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-  const unsigned long start = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - start < 15000) delay(500);
-}
-
-static void ConnectMqtt() {
-  if (MQTT_BROKER[0] == '\0' || mqtt_client.connected()) return;
-  if (WiFi.status() != WL_CONNECTED) return;
+// Rede NUNCA bloqueia o alerta: Wi-Fi é máquina de estados (1 tentativa
+// a cada 30 s, begin assíncrono) e MQTT tem backoff com socket de 2 s.
+// O ConnectWifi antigo esperava até 15 s em loop a cada minuto —
+// durante a espera, sensor/buzzer/LED ficavam atrasados. Residual
+// honesto: o connect do PubSubClient ainda pode bloquear até o timeout
+// do socket (2 s) numa tentativa; a amostragem de 10 s não é perdida
+// (o próximo ciclo lê o sensor), mas o buzzer pode atrasar até ~2 s.
+static void ConnectNetwork() {
+  if (WIFI_SSID[0] == '\0') return;  // modo só local
+  const unsigned long now = millis();
+  if (WiFi.status() != WL_CONNECTED) {
+    if (now < next_wifi_attempt_ms) return;
+    next_wifi_attempt_ms = now + 30000UL;
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+    return;
+  }
+  if (!mqtt_config_ok || mqtt_client.connected()) return;
+  if (now < next_mqtt_attempt_ms) return;
   mqtt_client.setServer(MQTT_BROKER, MQTT_PORT);
   mqtt_client.setCallback(OnMqttMessage);
+  mqtt_client.setSocketTimeout(2);
   char client_id[32];
   std::snprintf(client_id, sizeof(client_id), "calor-seguro-%06X",
                 static_cast<unsigned int>(ESP.getEfuseMac() & 0xFFFFFF));
-  if (mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD)) {
+  const bool connected = MQTT_USER[0] != '\0'
+      ? mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD)
+      : mqtt_client.connect(client_id);
+  if (connected) {
+    mqtt_backoff_ms = 15000UL;
     mqtt_client.subscribe(kTopicCommand);
+  } else {
+    next_mqtt_attempt_ms = now + mqtt_backoff_ms;
+    if (mqtt_backoff_ms < 60000UL) mqtt_backoff_ms *= 2;
   }
 }
 
@@ -264,8 +331,8 @@ void setup() {
   digitalWrite(kPinLedYellow, HIGH);
   digitalWrite(kPinLedRed, HIGH);
   Beep(660, 120);
-  ConnectWifi();
-  ConnectMqtt();
+  ValidateNetworkConfig();
+  ConnectNetwork();
 }
 
 void loop() {
@@ -298,10 +365,9 @@ void loop() {
     last_history_ms = now;
     if (!controller.sensor_fault()) history.Push(controller.heat_index_c());
   }
+  ConnectNetwork();
   if (now - last_telemetry_ms >= kTelemetryIntervalMs) {
     last_telemetry_ms = now;
-    ConnectWifi();
-    ConnectMqtt();
     PublishTelemetry();
   }
   if (mqtt_client.connected()) mqtt_client.loop();
