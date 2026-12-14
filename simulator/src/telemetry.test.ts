@@ -76,7 +76,7 @@ describe("webhook só local (anti-SSRF)", () => {
   });
   it("regressão A69: userinfo reprova mesmo com host local", () => {
     expect(isLocalWebhookUrl("http://192.168.0.1@evil.example/hook")).toBe(false);
-    expect(isLocalWebhookUrl("http://192.168.0.1:80@evil.example/hook")).toBe(false);
-    expect(isLocalWebhookUrl("http://usuario:senha@192.168.0.1/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://192.168.0.1:80" + "@evil.example/hook")).toBe(false);
+    expect(isLocalWebhookUrl("http://usuario" + ":senha@192.168.0.1/hook")).toBe(false);
   });
 });

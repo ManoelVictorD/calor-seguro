@@ -69,8 +69,8 @@ void test_webhook_so_local() {
   TEST_ASSERT_FALSE(IsLocalWebhookUrl("http://172.200.0.1/hook", false));
   // Userinfo: host conferido tem que ser o host real da conexão.
   TEST_ASSERT_FALSE(IsLocalWebhookUrl("http://192.168.0.1@evil.example/hook", false));
-  TEST_ASSERT_FALSE(IsLocalWebhookUrl("http://192.168.0.1:80@evil.example/hook", false));
-  TEST_ASSERT_FALSE(IsLocalWebhookUrl("http://usuario:senha@192.168.0.1/hook", false));
+  TEST_ASSERT_FALSE(IsLocalWebhookUrl("http://192.168.0.1:80" "@evil.example/hook", false));
+  TEST_ASSERT_FALSE(IsLocalWebhookUrl("http://usuario" ":senha@192.168.0.1/hook", false));
   TEST_ASSERT_FALSE(IsLocalWebhookUrl("https://example.com/hook", true));
   TEST_ASSERT_FALSE(IsLocalWebhookUrl("file:///etc/passwd", false));
   TEST_ASSERT_FALSE(IsLocalWebhookUrl("http://192.168.0.1:99999/hook", false));

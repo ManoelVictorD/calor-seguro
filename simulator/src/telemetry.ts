@@ -79,6 +79,9 @@ function isPrivateIpv4(host: string): boolean {
     octets.push(value);
   }
   const [a, b] = octets;
+  // noUncheckedIndexedAccess: sem os dois primeiros octetos não há
+  // como classificar — reprova em vez de comparar undefined.
+  if (a === undefined || b === undefined) return false;
   return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168);
 }
