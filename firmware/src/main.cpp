@@ -49,7 +49,7 @@
 #else
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
-#define MQTT_BROKER "192.168.0.100"
+#define MQTT_BROKER "" // padrão seguro: sem broker até configurar em secrets.h
 #define MQTT_PORT 1883
 #define MQTT_USER ""
 #define MQTT_PASSWORD ""

@@ -139,12 +139,9 @@ no CI).
 - [`THREAT-MODEL.md`](THREAT-MODEL.md) — ameaças, mitigações e limites
   honestos (inclui o risco de falsa sensação de segurança).
 - [`SECURITY.md`](SECURITY.md) — como reportar vulnerabilidade.
-- **Canary token (A49) — PENDENTE (ressalva):** a criação do token URL em
-  canarytokens.org foi tentada duas vezes em 14/12/2026 e travou sem
-  retorno (timeout de 280 s, nenhum token gerado). Nenhuma URL foi
-  inventada nem acessada. O plantio (URL https aqui e no
-  `THREAT-MODEL.md`) fica pendente para commit próprio quando o serviço
-  responder.
+- **Canary token (A49):** plantado neste repositório (URL única no fim
+  deste README e no `THREAT-MODEL.md`); ressalva obsoleta removida em
+  15/12/2026. Nunca acessar para testar.
 ## Testes
 
 57 testes do simulador (Vitest, incluindo fuzz determinístico de

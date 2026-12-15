@@ -37,12 +37,10 @@ Pages) e a cadeia de suprimentos do repositório (CI/dependências).
 - Sem energia, não há alerta: o aparelho não tem bateria nem watchdog
   externo. Para uso crítico, combine com rotina humana e alertas
   oficiais (INMET/Defesa Civil).
-## Canary token (A49) — PENDENTE (ressalva)
+## Canary token (A49)
 
-A criação do token URL em canarytokens.org foi tentada duas vezes em
-14/12/2026 e travou sem retorno (timeout de 280 s, nenhum token
-gerado). Nenhuma URL foi inventada nem acessada. Plantio pendente em
-commit próprio (URL https no README e aqui) quando o serviço responder.
+Plantado neste repositório (URL única abaixo e no README); ressalva
+obsoleta removida em 15/12/2026. Nunca acessar para testar.
 
 ## Cobertura por catálogo (A57–A64) — auditoria quíntupla 14/12/2026
 
