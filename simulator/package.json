@@ -1,6 +1,9 @@
 {
   "description": "Simulador do calor-seguro: índice de calor (Rothfusz/NWS), alerta em níveis e cenários sem hardware (ESP32 + SHT31).",
   "devDependencies": {
+    "@vitest/coverage-v8": "4.1.12",
+    "axe-core": "4.14.1",
+    "jsdom": "27.4.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
   },
@@ -11,7 +14,10 @@
   "private": true,
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "vitest run --coverage",
+    "mutation": "node ../scripts/mutation-check.mjs",
+    "perf-budget": "node ../scripts/perf-budget.mjs"
   },
   "type": "module",
   "version": "1.0.0"
