@@ -10,8 +10,8 @@ const html = readFileSync(new URL('../../web/index.html', import.meta.url), 'utf
 const snapshot = JSON.parse(readFileSync(
   new URL('./visual-regression-snapshots/index-estrutura.json', import.meta.url), 'utf8'));
 
-function arquivos(dir, exts) {
-  const out = [];
+function arquivos(dir: string, exts: RegExp): string[] {
+  const out: string[] = [];
   for (const nome of readdirSync(dir)) {
     const caminho = `${dir}/${nome}`;
     if (statSync(caminho).isDirectory()) out.push(...arquivos(caminho, exts));
@@ -28,7 +28,7 @@ describe('elevacao onda 6 — axe, visual, performance, innerHTML', () => {
       rules: { 'color-contrast': { enabled: false } },
     });
     const graves = r.violations.filter(
-      (v) => ['critical', 'serious'].includes(v.impact));
+      (v) => v.impact === 'critical' || v.impact === 'serious');
     expect(graves.map((v) => v.id)).toEqual([]);
     expect(dom.window.document.documentElement.lang).toBe('pt-BR');
   });
@@ -46,7 +46,7 @@ describe('elevacao onda 6 — axe, visual, performance, innerHTML', () => {
     const cfg = JSON.parse(readFileSync(
       new URL('../../scripts/perf-budget.json', import.meta.url), 'utf8'));
     let total = 0;
-    const soma = (caminho) => {
+    const soma = (caminho: string): void => {
       const st = statSync(caminho);
       if (st.isFile()) { total += st.size; return; }
       for (const nome of readdirSync(caminho)) soma(`${caminho}/${nome}`);
