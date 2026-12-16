@@ -173,3 +173,10 @@ footer strong { color: #ffedd5; }
   .verdict-value { font-size: 2rem; }
   table { font-size: 0.86rem; }
 }
+
+/* Personalidade onda 3 (16/12/2026): termômetro — direção própria, fora do esqueleto repetido. */
+body{background-image:repeating-linear-gradient(180deg,transparent 0 27px,#c2410c18 27px 28px)}
+h1,h2{font-family:inherit;letter-spacing:-.02em}
+section,article,.card,.cartao{border-radius:14px}
+button,.botao{border-radius:14px}
+header{border-bottom:4px solid #c2410c}
