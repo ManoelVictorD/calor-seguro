@@ -1,0 +1,40 @@
+{
+  "dir": "web/dist",
+  "base": "/",
+  "toolsDir": "web",
+  "entry": "index.html",
+  "keyText": "Calor Seguro",
+  "estados": {
+    "carregando": {
+      "delay": "**/assets/*.js"
+    },
+    "vazio": {
+      "steps": [
+        {
+          "select": "#scenario",
+          "value": "climatizado"
+        }
+      ],
+      "assertText": "Nenhum alerta neste cenário"
+    },
+    "erro": {
+      "steps": [
+        {
+          "evaluate": "() => { const s=document.getElementById('scenario'); const o=document.createElement('option'); o.value='inexistente'; o.textContent='Inexistente'; s.appendChild(o); s.value='inexistente'; s.dispatchEvent(new Event('change')); }"
+        }
+      ],
+      "assertText": "Erro: cenário desconhecido",
+      "recoverySteps": [
+        {
+          "clickText": "Voltar ao cenário de Minas 40 °C"
+        }
+      ],
+      "assertAfterText": "Simulador de dia inteiro"
+    }
+  },
+  "baseline": "tests/visual/baseline-1440.png",
+  "maxDiffRatio": 0.045,
+  "axeMaxGraves": 0,
+  "overflowMaxPx": 1,
+  "settleMs": 700
+}

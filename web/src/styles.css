@@ -175,8 +175,16 @@ footer strong { color: #ffedd5; }
 }
 
 /* Personalidade onda 3 (16/12/2026): termômetro — direção própria, fora do esqueleto repetido. */
-body{background-image:repeating-linear-gradient(180deg,transparent 0 27px,#c2410c18 27px 28px)}
+body{background-image:repeating-linear-gradient(180deg,transparent 0 27px,#fdba7414 27px 28px),radial-gradient(1100px 520px at 50% -120px,#7c2d12 0%,var(--bg-2) 45%,var(--bg) 100%)}
 h1,h2{font-family:inherit;letter-spacing:-.02em}
 section,article,.card,.cartao{border-radius:14px}
 button,.botao{border-radius:14px}
 header{border-bottom:4px solid #c2410c}
+
+/* Estados da UI (A95): carregando/vazio/erro na identidade quente do painel. */
+.estado-carregando{max-width:880px;margin:2rem auto;padding:1.25rem;background:var(--card);border-radius:var(--radius);color:var(--ink);font-weight:700}
+.estado-carregando .linha{height:12px;border-radius:6px;margin-top:12px;background:linear-gradient(90deg,#fed7aa 25%,#fbbf24 50%,#fed7aa 75%);background-size:200% 100%;animation:brilho-calor 1.4s ease-in-out infinite}
+.estado-carregando .linha.media{width:72%}
+@keyframes brilho-calor{from{background-position:120% 0}to{background-position:-80% 0}}
+@media (prefers-reduced-motion: reduce){.estado-carregando .linha{animation:none}}
+.estado-erro{border:2px solid var(--red)}

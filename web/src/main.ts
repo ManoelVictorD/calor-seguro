@@ -102,8 +102,16 @@ function renderCalculator(): string {
 }
 
 function chartSvg(): string {
-  const scenario = scenarioById(scenarioId) ?? SCENARIOS[0];
-  if (!scenario) return "";
+  const scenario = scenarioById(scenarioId);
+  if (!scenario) {
+    return `
+  <section class="card estado-erro" data-estado="erro" role="alert" aria-labelledby="sim-erro-title">
+    <h2 id="sim-erro-title">Erro: cenário desconhecido</h2>
+    <p>O cenário selecionado não existe neste painel — nenhum alerta é afirmado a partir dele.
+    Volte ao cenário do dia de 40 °C em Minas para continuar.</p>
+    <button type="button" class="preset" data-recuperar-cenario>Voltar ao cenário de Minas 40 °C</button>
+  </section>`;
+  }
   const result = runScenario(scenario);
   const width = 720;
   const height = 220;
@@ -153,7 +161,7 @@ function chartSvg(): string {
       <div><dt>WBGT estimado máx.</dt><dd>${fmt(result.maxWbgtEstimateC)} °C</dd></div>
       <div><dt>Sensor</dt><dd>${result.sensorFault ? "FALHA declarada" : "ok"}</dd></div>
     </dl>
-    ${alerts ? `<h3>Alertas do dia</h3><ul class="alerts">${alerts}</ul>` : `<p class="hint">Nenhum alerta neste cenário.</p>`}
+    ${alerts ? `<h3>Alertas do dia</h3><ul class="alerts">${alerts}</ul>` : `<p class="hint" data-estado="vazio">Nenhum alerta neste cenário. Troque o cenário ou arraste temperatura/umidade para ver os níveis.</p>`}
   </section>`;
 }
 
@@ -251,6 +259,10 @@ function render(): void {
         render();
       }
     });
+  });
+  document.querySelector<HTMLButtonElement>("[data-recuperar-cenario]")?.addEventListener("click", () => {
+    scenarioId = "dia-mg-40";
+    render();
   });
   const select = document.getElementById("scenario") as HTMLSelectElement | null;
   select?.addEventListener("change", () => {
