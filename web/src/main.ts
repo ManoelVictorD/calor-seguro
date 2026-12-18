@@ -32,6 +32,9 @@ let tempC = 40;
 let rhPct = 30;
 let scenarioId = "dia-mg-40";
 
+const escapeHtml = (s: string): string =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+
 const fmt = (v: number, digits = 1): string =>
   v.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
@@ -67,7 +70,7 @@ function renderCalculator(): string {
     <div class="presets" role="group" aria-label="Situações prontas">
       ${PRESETS.map(
         (p, i) =>
-          `<button type="button" class="preset" data-preset="${i}">${p.label}</button>`,
+          `<button type="button" class="preset" data-preset="${i}">${escapeHtml(p.label)}</button>`,
       ).join("")}
     </div>
     <label class="slider-label" for="temp">Temperatura do ar: <strong id="temp-val">${fmt(tempC)} °C</strong></label>
@@ -78,16 +81,16 @@ function renderCalculator(): string {
       <div class="verdict-main">
         <span class="verdict-label">Índice de calor (sensação)</span>
         <span class="verdict-value" id="hi-val">${fmt(hi)} °C</span>
-        <span class="verdict-level" id="level-val">${LEVEL_LABELS[name]}</span>
+        <span class="verdict-level" id="level-val">${escapeHtml(LEVEL_LABELS[name])}</span>
       </div>
-      <div class="gauge" role="img" aria-label="Índice de calor ${fmt(hi)} graus, nível ${LEVEL_LABELS[name]}">
+      <div class="gauge" role="img" aria-label="Índice de calor ${fmt(hi)} graus, nível ${escapeHtml(LEVEL_LABELS[name])}">
         <div class="gauge-track">
           <span class="gauge-zone z-seguro"></span><span class="gauge-zone z-atencao"></span><span class="gauge-zone z-cautela"></span><span class="gauge-zone z-perigo"></span><span class="gauge-zone z-extremo"></span>
           <span class="gauge-needle" id="needle"></span>
         </div>
         <div class="gauge-scale"><span>20°</span><span>26,7°</span><span>32,2°</span><span>39,4°</span><span>51,7°</span><span>55°</span></div>
       </div>
-      <p class="guidance" id="guidance">${LEVEL_GUIDANCE[name]}</p>
+      <p class="guidance" id="guidance">${escapeHtml(LEVEL_GUIDANCE[name])}</p>
     </div>
     <dl class="metrics">
       <div><dt>Ponto de orvalho</dt><dd id="m-dew">${fmt(dewPointC(tempC, rhPct))} °C</dd></div>
@@ -131,7 +134,7 @@ function chartSvg(): string {
   const alerts = result.alerts
     .map(
       (a) =>
-        `<li><strong>${Math.floor(a.minute / 60)}h${String(a.minute % 60).padStart(2, "0")}</strong> — ${LEVEL_LABELS[a.level]} (índice ${fmt(a.heatIndexC)} °C)</li>`,
+        `<li><strong>${Math.floor(a.minute / 60)}h${String(a.minute % 60).padStart(2, "0")}</strong> — ${escapeHtml(LEVEL_LABELS[a.level])} (índice ${fmt(a.heatIndexC)} °C)</li>`,
     )
     .join("");
   return `
@@ -141,12 +144,12 @@ function chartSvg(): string {
     <label class="slider-label" for="scenario">Cenário</label>
     <select id="scenario">
       ${SCENARIOS.map(
-        (s) => `<option value="${s.id}"${s.id === scenarioId ? " selected" : ""}>${s.label}</option>`,
+        (s) => `<option value="${s.id}"${s.id === scenarioId ? " selected" : ""}>${escapeHtml(s.label)}</option>`,
       ).join("")}
     </select>
-    <p class="scenario-desc">${scenario.description}</p>
+    <p class="scenario-desc">${escapeHtml(scenario.description)}</p>
     <svg viewBox="0 0 ${width} ${height}" class="chart" role="img"
-         aria-label="Curva do índice de calor no cenário ${scenario.label}, pico de ${fmt(result.peakHeatIndexC)} graus">
+         aria-label="Curva do índice de calor no cenário ${escapeHtml(scenario.label)}, pico de ${fmt(result.peakHeatIndexC)} graus">
       ${thresholdLine(26.7, "atenção", "th-atencao")}
       ${thresholdLine(32.2, "cautela", "th-cautela")}
       ${thresholdLine(39.4, "perigo", "th-perigo")}
@@ -155,7 +158,7 @@ function chartSvg(): string {
     </svg>
     <dl class="metrics">
       <div><dt>Pico do índice</dt><dd>${fmt(result.peakHeatIndexC)} °C</dd></div>
-      <div><dt>Nível máximo</dt><dd>${LEVEL_LABELS[result.peakLevel]}</dd></div>
+      <div><dt>Nível máximo</dt><dd>${escapeHtml(LEVEL_LABELS[result.peakLevel])}</dd></div>
       <div><dt>Minutos em cautela+</dt><dd>${result.minutesAtOrAbove.cautela_extrema}</dd></div>
       <div><dt>Minutos em perigo+</dt><dd>${result.minutesAtOrAbove.perigo}</dd></div>
       <div><dt>WBGT estimado máx.</dt><dd>${fmt(result.maxWbgtEstimateC)} °C</dd></div>
