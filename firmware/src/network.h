@@ -154,20 +154,38 @@ inline bool IsLocalWebhookUrl(const char* url, bool https_ca_configured) {
   return IsLanHost(host);
 }
 
-// Configuração MQTT aceitável?
-// - TLS: exige CA (sem setInsecure) E credencial por dispositivo
-//   (usuário e senha não vazios) — broker remoto nunca anônimo.
-// - Sem TLS: só broker na LAN; credencial vazia fora da LAN reprova
-//   (broker remoto em texto claro é recusado em qualquer caso).
-// Broker vazio = MQTT desligado (não é configuração válida de conexão).
-inline bool MqttConfigAllowed(const char* broker, bool use_tls,
-                              bool ca_configured, const char* user,
-                              const char* password) {
-  if (broker == nullptr || broker[0] == '\0') return false;
-  const bool has_credential = user != nullptr && user[0] != '\0' &&
-                              password != nullptr && password[0] != '\0';
-  if (use_tls) return ca_configured && has_credential;
-  return IsLanHost(broker);
+// Transporte MQTT permitido (ESP-09, 18/12/2026) — decisão pura,
+// testada em test_network. Padrão seguro: TLS na 8883 com CA fixada E
+// credencial por dispositivo; faltou qualquer peça, recusa (fail-closed,
+// sem setInsecure e sem anônimo). Texto claro na 1883 só com a flag
+// explícita de bancada local, broker na LAN, SEM credencial (credencial
+// real nunca viaja em claro) — e comando MQTT nunca é aceito nesse modo
+// (MqttCommandAllowed: sem subscribe de comando na bancada). TLS+bancada
+// ao mesmo tempo é contradição: recusa.
+enum class MqttTransport { kRefused, kTls, kBenchPlaintext };
+
+inline MqttTransport MqttTransportDecision(bool use_tls,
+                                           bool bench_plaintext_local,
+                                           bool ca_configured, bool has_user,
+                                           bool has_password,
+                                           bool broker_is_local, int port) {
+  if (use_tls && bench_plaintext_local) return MqttTransport::kRefused;
+  if (use_tls) {
+    return (ca_configured && has_user && has_password && port == 8883)
+               ? MqttTransport::kTls
+               : MqttTransport::kRefused;
+  }
+  if (bench_plaintext_local) {
+    return (broker_is_local && port == 1883 && !has_user && !has_password)
+               ? MqttTransport::kBenchPlaintext
+               : MqttTransport::kRefused;
+  }
+  return MqttTransport::kRefused;
+}
+
+// Comando MQTT só sobre TLS autenticado; na bancada em claro, nunca.
+inline bool MqttCommandAllowed(MqttTransport transport) {
+  return transport == MqttTransport::kTls;
 }
 
 // Escape JSON de string (aspas, barra, controles) — DEVICE_NAME livre

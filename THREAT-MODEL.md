@@ -21,13 +21,13 @@ Pages) e a cadeia de suprimentos do repositório (CI/dependências).
 
 ## Limites que continuam verdadeiros
 
-- MQTT: broker remoto só com TLS + CA fixada (sem `setInsecure`) e
-  credencial por dispositivo; sem TLS, só broker na LAN (auditoria
-  14/12). Na LAN sem TLS/ACL, quem está na rede pode publicar no
-  tópico de comando — por isso o comando mais forte possível é
-  silenciar o buzzer por minutos, nunca desligar, e a recomendação é
-  credencial por dispositivo + ACL do tópico no broker
-  (`firmware/src/secrets.h.example`). Parser de comando estrito
+- MQTT no padrão seguro (ESP-09, 18/12/2026): TLS 8883 com CA fixada
+  (sem `setInsecure`) + credencial por dispositivo, fail-closed sem
+  CA/credencial; texto claro 1883 só na bancada local explícita, sem
+  credencial e sem subscribe de comando. Quem publica no tópico de
+  comando pode silenciar o buzzer por minutos, nunca desligar — por
+  isso a recomendação é credencial por dispositivo + ACL do tópico no
+  broker (`firmware/src/secrets.h.example`). Parser de comando estrito
   (`firmware/src/command.h`, chaves exatas como no simulador).
 - Rede não bloqueia o alerta: Wi-Fi é máquina de estados e MQTT tem
   backoff; residual honesto é o connect do PubSubClient bloquear até o

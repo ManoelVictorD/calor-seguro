@@ -80,19 +80,38 @@ void test_webhook_so_local() {
 }
 
 void test_mqtt_config() {
-  // LAN sem TLS: aceito (broker doméstico), com ou sem credencial.
-  TEST_ASSERT_TRUE(MqttConfigAllowed("192.168.0.100", false, false, "", ""));
-  TEST_ASSERT_TRUE(MqttConfigAllowed("broker.local", false, false, "dev1", "segredo"));
-  // Remoto sem TLS: recusado mesmo com credencial.
-  TEST_ASSERT_FALSE(MqttConfigAllowed("broker.example.com", false, false, "dev1", "segredo"));
-  TEST_ASSERT_FALSE(MqttConfigAllowed("8.8.8.8", false, false, "dev1", "segredo"));
-  TEST_ASSERT_FALSE(MqttConfigAllowed("192.168.evil.example", false, false, "", ""));
-  // TLS: exige CA E credencial por dispositivo (nunca anônimo remoto).
-  TEST_ASSERT_TRUE(MqttConfigAllowed("broker.example.com", true, true, "dev1", "segredo"));
-  TEST_ASSERT_FALSE(MqttConfigAllowed("broker.example.com", true, false, "dev1", "segredo"));
-  TEST_ASSERT_FALSE(MqttConfigAllowed("broker.example.com", true, true, "", ""));
-  TEST_ASSERT_FALSE(MqttConfigAllowed("broker.example.com", true, true, "dev1", ""));
-  TEST_ASSERT_FALSE(MqttConfigAllowed("", false, false, "", ""));
+  // Padrão seguro ESP-09: TLS 8883 + CA + credencial por dispositivo.
+  TEST_ASSERT_TRUE(MqttTransportDecision(true, false, true, true, true, true, 8883) ==
+                   MqttTransport::kTls);
+  TEST_ASSERT_TRUE(MqttCommandAllowed(MqttTransport::kTls));
+  // Fail-closed: sem CA, sem usuário, sem senha ou porta errada recusa.
+  TEST_ASSERT_TRUE(MqttTransportDecision(true, false, false, true, true, true, 8883) ==
+                   MqttTransport::kRefused);
+  TEST_ASSERT_TRUE(MqttTransportDecision(true, false, true, false, true, true, 8883) ==
+                   MqttTransport::kRefused);
+  TEST_ASSERT_TRUE(MqttTransportDecision(true, false, true, true, false, true, 8883) ==
+                   MqttTransport::kRefused);
+  TEST_ASSERT_TRUE(MqttTransportDecision(true, false, true, true, true, true, 1883) ==
+                   MqttTransport::kRefused);
+  // Texto claro sem flag de bancada: recusado mesmo na LAN com
+  // credencial (era o padrão antigo 1883 — falha ESP-09 de 18/12/2026).
+  TEST_ASSERT_TRUE(MqttTransportDecision(false, false, false, true, true, true, 1883) ==
+                   MqttTransport::kRefused);
+  TEST_ASSERT_TRUE(MqttTransportDecision(false, false, false, false, false, true, 1883) ==
+                   MqttTransport::kRefused);
+  // Bancada explícita: só LAN, 1883, sem credencial — e nunca comando
+  // (sem subscribe de "silenciar" em texto claro).
+  TEST_ASSERT_TRUE(MqttTransportDecision(false, true, false, false, false, true, 1883) ==
+                   MqttTransport::kBenchPlaintext);
+  TEST_ASSERT_FALSE(MqttCommandAllowed(MqttTransport::kBenchPlaintext));
+  TEST_ASSERT_FALSE(MqttCommandAllowed(MqttTransport::kRefused));
+  TEST_ASSERT_TRUE(MqttTransportDecision(false, true, false, true, true, true, 1883) ==
+                   MqttTransport::kRefused);
+  TEST_ASSERT_TRUE(MqttTransportDecision(false, true, false, false, false, false, 1883) ==
+                   MqttTransport::kRefused);
+  // TLS + bancada ao mesmo tempo é contradição: recusado.
+  TEST_ASSERT_TRUE(MqttTransportDecision(true, true, true, true, true, true, 8883) ==
+                   MqttTransport::kRefused);
 }
 
 void test_comando_mqtt_estrito() {

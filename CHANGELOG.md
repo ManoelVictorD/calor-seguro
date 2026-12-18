@@ -1,5 +1,19 @@
 # Changelog
 
+## Não lançado — segurança ESP-09 (2026-12-18)
+
+- **MQTT no padrão seguro:** o padrão entregue era texto claro na porta
+  1883 com TLS opcional — credencial, telemetria e comando legíveis/
+  forjáveis na LAN. Agora o padrão é TLS na 8883 com CA fixada
+  (`MQTT_CA_CERT`) e credencial por dispositivo, fail-closed sem CA ou
+  sem credencial (decisão pura `MqttTransportDecision` em
+  `firmware/src/network.h`, com testes Unity). Texto claro na 1883 só
+  com a flag explícita de bancada local `MQTT_BENCH_PLAINTEXT_LOCAL=1`,
+  broker na LAN, sem credencial real e sem subscribe de comando — modo
+  de teste inseguro, nunca instalação. Configuração antiga em claro é
+  recusada no boot (alerta local continua); migre o broker para TLS
+  8883 e preencha CA + usuário/senha em `secrets.h`.
+
 ## Não lançado — segurança (auditoria quíntupla 14/12/2026)
 
 - Webhook só local por parse estrito de host no firmware e no simulador

@@ -113,9 +113,11 @@ Credenciais (Wi-Fi/MQTT/webhook) vão em `firmware/src/secrets.h` —
 copie de `secrets.h.example`; o arquivo real está no `.gitignore` e
 nunca é commitado. Sem `secrets.h`, o aparelho roda 100% local.
 
-MQTT remoto só com TLS + CA e credencial por dispositivo; sem TLS, só
-broker na LAN. Webhook só para endereço local validado por parse
-estrito de host. Detalhes em `firmware/src/secrets.h.example`.
+MQTT no padrão seguro (ESP-09): TLS 8883 com CA + credencial por
+dispositivo, fail-closed sem CA/credencial; texto claro 1883 só na
+bancada local explícita, sem credencial e sem comando. Webhook só para
+endereço local validado por parse estrito de host. Detalhes em
+`firmware/src/secrets.h.example`.
 
 Comandos MQTT (tópico `calor-seguro/comando`, validação estrita):
 `{"action":"silenciar","minutes":15}` e `{"action":"testar"}`.

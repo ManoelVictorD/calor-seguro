@@ -17,10 +17,12 @@
 // - Webhook só para endereço local validado por parse estrito de host
 //   (IPv4 privado/loopback literal, localhost exato ou *.local; nunca
 //   prefixo de string, nunca userinfo — ver network.h).
-// - MQTT: broker remoto só com TLS + CA (sem setInsecure) e credencial
-//   por dispositivo; sem TLS, só broker na LAN. Quem publica no tópico
-//   de comando pode silenciar o buzzer por minutos — restrinja o tópico
-//   por ACL no broker (ver secrets.h.example).
+// - MQTT no padrão seguro (ESP-09): TLS 8883 com CA (sem setInsecure) e
+//   credencial por dispositivo, fail-closed sem CA/credencial; texto
+//   claro 1883 só na bancada local explícita, sem credencial e sem
+//   comando (sem subscribe). Quem publica no tópico de comando pode
+//   silenciar o buzzer por minutos — restrinja o tópico por ACL no
+//   broker (ver secrets.h.example).
 // - Alimentação 5 V USB; sensor longe de sol direto e de fonte de calor.
 //
 // Pinos (docs/fiacao.md):
@@ -50,23 +52,29 @@
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
 #define MQTT_BROKER "" // padrão seguro: sem broker até configurar em secrets.h
-#define MQTT_PORT 1883
+#define MQTT_PORT 8883
 #define MQTT_USER ""
 #define MQTT_PASSWORD ""
-#define MQTT_USE_TLS 0
+#define MQTT_USE_TLS 1
 #define MQTT_CA_CERT ""
+#define MQTT_BENCH_PLAINTEXT_LOCAL 0
 #define ALERT_WEBHOOK_URL ""
 #define WEBHOOK_CA_CERT ""
 #define DEVICE_NAME "galpao"
 #endif
 
-// secrets.h antigo (sem os campos de TLS) continua compilando: o padrão
-// é sem TLS, o que restringe broker/webhook à LAN.
+// secrets.h antigo (sem os campos novos) continua compilando, mas o
+// padrão é SEGURO: TLS ligado na 8883; sem CA/credencial o MQTT é
+// recusado (fail-closed) e o alerta local continua. Configuração antiga
+// em claro (1883 com credencial) também é recusada — ver secrets.h.example.
 #ifndef MQTT_USE_TLS
-#define MQTT_USE_TLS 0
+#define MQTT_USE_TLS 1
 #endif
 #ifndef MQTT_CA_CERT
 #define MQTT_CA_CERT ""
+#endif
+#ifndef MQTT_BENCH_PLAINTEXT_LOCAL
+#define MQTT_BENCH_PLAINTEXT_LOCAL 0
 #endif
 #ifndef WEBHOOK_CA_CERT
 #define WEBHOOK_CA_CERT ""
@@ -93,6 +101,7 @@ static WiFiClient wifi_client;
 static WiFiClientSecure wifi_client_secure;
 static PubSubClient mqtt_client(wifi_client);
 static bool mqtt_config_ok = false;
+static MqttTransport mqtt_transport = MqttTransport::kRefused;
 static bool webhook_config_ok = false;
 static unsigned long next_wifi_attempt_ms = 0;
 static unsigned long next_mqtt_attempt_ms = 0;
@@ -182,20 +191,26 @@ static void BuzzerPattern() {
   }
 }
 
-// Rede segura (padrão agua-justa): TLS com CA fixada ou só LAN, nunca
-// texto claro remoto nem setInsecure. Configuração recusada desliga só
-// a rede — o alerta local (LED + buzzer) continua.
+// Rede segura (ESP-09): MQTT só TLS 8883 com CA + credencial,
+// fail-closed; bancada em claro explícita nunca assina comando.
+// Configuração recusada desliga só a rede — o alerta local continua.
 static void ValidateNetworkConfig() {
-  mqtt_config_ok = MqttConfigAllowed(MQTT_BROKER, MQTT_USE_TLS != 0,
-                                      MQTT_CA_CERT[0] != '\0', MQTT_USER,
-                                      MQTT_PASSWORD);
-  if (MQTT_USE_TLS && mqtt_config_ok) {
+  mqtt_transport = MqttTransportDecision(
+      MQTT_USE_TLS != 0, MQTT_BENCH_PLAINTEXT_LOCAL != 0,
+      MQTT_CA_CERT[0] != '\0', MQTT_USER[0] != '\0',
+      MQTT_PASSWORD[0] != '\0', IsLanHost(MQTT_BROKER), MQTT_PORT);
+  mqtt_config_ok = MQTT_BROKER[0] != '\0' &&
+                   mqtt_transport != MqttTransport::kRefused;
+  if (mqtt_config_ok && mqtt_transport == MqttTransport::kTls) {
     wifi_client_secure.setCACert(MQTT_CA_CERT);
     wifi_client_secure.setHandshakeTimeout(5);
     mqtt_client.setClient(wifi_client_secure);
   }
+  if (mqtt_config_ok && mqtt_transport == MqttTransport::kBenchPlaintext) {
+    Serial.println("calor-seguro: BANCADA MQTT em texto claro (1883, sem credencial/comando) — modo inseguro, só para teste local.");
+  }
   if (!mqtt_config_ok && MQTT_BROKER[0] != '\0') {
-    Serial.println("calor-seguro: MQTT recusado — remoto exige TLS com CA e credencial; sem TLS, só broker na LAN.");
+    Serial.println("calor-seguro: MQTT recusado — padrão seguro é TLS 8883 com MQTT_CA_CERT e MQTT_USER/MQTT_PASSWORD por dispositivo (sem setInsecure).");
   }
   webhook_config_ok = ALERT_WEBHOOK_URL[0] != '\0' &&
                       IsLocalWebhookUrl(ALERT_WEBHOOK_URL, WEBHOOK_CA_CERT[0] != '\0');
@@ -312,7 +327,10 @@ static void ConnectNetwork() {
       : mqtt_client.connect(client_id);
   if (connected) {
     mqtt_backoff_ms = 15000UL;
-    mqtt_client.subscribe(kTopicCommand);
+    // Comando só sobre TLS autenticado: na bancada em claro, sem subscribe.
+    if (MqttCommandAllowed(mqtt_transport)) {
+      mqtt_client.subscribe(kTopicCommand);
+    }
   } else {
     next_mqtt_attempt_ms = now + mqtt_backoff_ms;
     if (mqtt_backoff_ms < 60000UL) mqtt_backoff_ms *= 2;
