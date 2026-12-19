@@ -158,7 +158,7 @@ jobs:
           format: sarif
           output: trivy.sarif
       - name: Enviar SARIF ao code scanning (A19)
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           sarif_file: trivy.sarif
           category: trivy
@@ -178,7 +178,7 @@ jobs:
       - name: Semgrep — varredura SAST (ERROR bloqueia) + SARIF
         run: semgrep scan --config auto --severity ERROR --error --sarif --output semgrep.sarif --exclude node_modules --exclude dist --exclude package-lock.json --exclude coverage --exclude .pio
       - name: Enviar SARIF ao code scanning
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
         with:
           sarif_file: semgrep.sarif
           category: semgrep
