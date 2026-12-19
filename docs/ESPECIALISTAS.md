@@ -38,3 +38,9 @@ superfície inexistente nomeada.
 
 Reverificação: reauditoria mecânica `--only calor-seguro` e CI do novo HEAD após o push;
 divergência reabre o departamento na mesma frente (ciclo reprovar→corrigir→publicar→CI→reauditar).
+
+## Onda G1 2026-12-19 — classes novas (wf-codeql-linguagens, gh-workflows-ativos)
+
+- Causa/correcao: wf-codeql-linguagens: matriz CodeQL com c-cpp, javascript-typescript, python (security-extended, build-mode none, category por linguagem).
+- Verificacao: diff conferido arquivo a arquivo, scripts alterados executados localmente quando aplicavel e CI no HEAD deste commit acompanhado ate concluir; alertas CodeQL nao-Scorecard abertos conferidos apos o run.
+- AUD-01..09: PASSA na ultima ocorrencia registrada (auditoria de 2026-12-19), sem regressao introduzida por esta correcao.
