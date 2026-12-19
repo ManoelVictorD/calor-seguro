@@ -25,6 +25,10 @@ sair do calor — antes do mal-estar.
 > os alertas oficiais do INMET/Defesa Civil. Sintomas de insolação são
 > emergência: **192 (SAMU)**.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual/baseline-1440.png)
+
 ## O que ele faz
 
 - **Mede onde a pessoa está** — temperatura e umidade a cada 10 s
