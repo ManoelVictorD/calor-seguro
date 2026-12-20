@@ -92,6 +92,12 @@ static constexpr uint8_t kSht31Addr = 0x44;
 static constexpr const char* kTopicTelemetry = "calor-seguro/telemetria";
 static constexpr const char* kTopicAlert = "calor-seguro/alerta";
 static constexpr const char* kTopicCommand = "calor-seguro/comando";
+static constexpr const char* kTopicStatus = "calor-seguro/status";
+// QoS declarado (A127, ESP-09): will e subscribe de comando em QoS 1
+// (pelo menos uma vez); publish do PubSubClient é QoS 0 por limite da
+// biblioteca, compensado pela telemetria periódica retida.
+static constexpr uint8_t kMqttQosWill = 1;
+static constexpr uint8_t kMqttQosSubscribe = 1;
 static constexpr unsigned long kReadIntervalMs = 10000UL;
 static constexpr unsigned long kTelemetryIntervalMs = 60000UL;
 static constexpr unsigned long kHistoryIntervalMs = 5UL * 60000UL;
@@ -322,14 +328,19 @@ static void ConnectNetwork() {
   char client_id[32];
   std::snprintf(client_id, sizeof(client_id), "calor-seguro-%06X",
                 static_cast<unsigned int>(ESP.getEfuseMac() & 0xFFFFFF));
+  // LWT (A127, ESP-09): queda do aparelho vira "offline" retido no
+  // broker; ao conectar, "online" retido substitui.
   const bool connected = MQTT_USER[0] != '\0'
-      ? mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD)
-      : mqtt_client.connect(client_id);
+      ? mqtt_client.connect(client_id, MQTT_USER, MQTT_PASSWORD,
+                            kTopicStatus, kMqttQosWill, true, "offline")
+      : mqtt_client.connect(client_id, kTopicStatus, kMqttQosWill, true,
+                            "offline");
   if (connected) {
+    mqtt_client.publish(kTopicStatus, "online", true);
     mqtt_backoff_ms = 15000UL;
     // Comando só sobre TLS autenticado: na bancada em claro, sem subscribe.
     if (MqttCommandAllowed(mqtt_transport)) {
-      mqtt_client.subscribe(kTopicCommand);
+      mqtt_client.subscribe(kTopicCommand, kMqttQosSubscribe);
     }
   } else {
     next_mqtt_attempt_ms = now + mqtt_backoff_ms;
