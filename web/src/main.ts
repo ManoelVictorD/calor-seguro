@@ -185,6 +185,7 @@ function render(): void {
     ${chartSvg()}
     <section class="card" aria-labelledby="levels-title">
       <h2 id="levels-title">Níveis de alerta (faixas do NWS)</h2>
+      <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela de níveis de alerta (role para ver todas as colunas)">
       <table>
         <thead><tr><th>Nível</th><th>Índice de calor</th><th>Aparelho</th><th>Orientação geral</th></tr></thead>
         <tbody>
@@ -195,6 +196,7 @@ function render(): void {
           <tr><td><span class="dot d-extremo"></span>Perigo extremo</td><td>51,7 °C ou mais</td><td>LED vermelho piscando + buzzer</td><td>Parar tudo, local fresco; sintomas = 192.</td></tr>
         </tbody>
       </table>
+      </div>
       <p class="fine">Subida para perigo é imediata; atenção/cautela exigem 2 min de persistência e a
       descida tem histerese de 1 °C — o alerta não pisca na fronteira nem dispara por pico de sensor.
       Sensor com falha vira alerta próprio: leitura inválida nunca é tratada como "seguro".</p>

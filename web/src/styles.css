@@ -188,3 +188,21 @@ header{border-bottom:4px solid #c2410c}
 @keyframes brilho-calor{from{background-position:120% 0}to{background-position:-80% 0}}
 @media (prefers-reduced-motion: reduce){.estado-carregando .linha{animation:none}}
 .estado-erro{border:2px solid var(--red)}
+
+/* AUD-02 21/12/2026: em 320px o section.card ia de 20 a 368px
+   (overflow 48px): a coluna implícita da grade do main nascia do
+   min-content do card (botões de preset e tabela largos). Coluna
+   minmax(0,1fr), card que encolhe, preset que quebra e tabela em
+   região rolável focável nomeada. */
+main { grid-template-columns: minmax(0, 1fr); }
+.card { min-width: 0; }
+.preset { max-width: 100%; overflow-wrap: break-word; text-align: left; }
+.metrics { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+.tabela-rolavel { overflow-x: auto; max-width: 100%; }
+.tabela-rolavel:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.tabela-rolavel table { min-width: 34rem; }
+a { overflow-wrap: anywhere; }
+@media (max-width: 360px) {
+  main { padding-left: 14px; padding-right: 14px; }
+  .hero, footer { padding-left: 14px; padding-right: 14px; }
+}

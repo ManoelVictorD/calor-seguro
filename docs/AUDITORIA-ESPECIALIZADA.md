@@ -42,3 +42,26 @@ parecidos e diferenciação em `docs/DESIGN.md`.
 - Causa/correcao: wf-codeql-linguagens: matriz CodeQL com c-cpp, javascript-typescript, python (security-extended, build-mode none, category por linguagem).
 - Verificacao: diff conferido arquivo a arquivo, scripts alterados executados localmente quando aplicavel e CI no HEAD deste commit acompanhado ate concluir; alertas CodeQL nao-Scorecard abertos conferidos apos o run.
 - AUD-01..09: PASSA na ultima ocorrencia registrada (auditoria de 2026-12-19), sem regressao introduzida por esta correcao.
+
+## Auditoria especializada — 2026-12-21 (AUD-02 layout / A149, Frente B)
+
+Erro medido ao vivo nas Pages na auditoria das 05:30: overflow horizontal de 48px em 320px (section.card 20-368px).
+Correção na mesma passada, na raiz: grade do main com minmax(0,1fr), card com min-width:0, preset que quebra, métricas com minmax(min(150px,100%),1fr) e tabela em região rolável focável nomeada. Regressão nomeada
+pelo erro em `tests/overflow-card-320.test.mjs`. Verificação local renderizada em
+320/390/768/1024/1440px: overflowX=0 em todas as larguras, console
+sem erro novo e screenshot da largura que falhou olhado. Suíte:
+teste de regressão node ok; typecheck tsc limpo; screenshot 320 olhado. Demais auditores mantidos conforme a base mecânica das
+04:40, sem mudança nesta passada além do layout (e do CLS onde
+nomeado).
+
+| Auditor | Veredito | Evidência |
+|---|---|---|
+| AUD-01 Design/personalidade | PASSA (mantido) | Identidade preservada; correção só de largura/altura reservada, sem trocar composição. |
+| AUD-02 Layout visual | PASSA | Overflow corrigido na raiz e provado overflowX=0 em 320/390/768/1024/1440px, screenshot da largura que falhou olhado. |
+| AUD-03 UX/navegação/responsivo | PASSA (mantido) | Fluxo inalterado; conteúdo largo acessível por rolagem no próprio bloco focável onde aplicável. |
+| AUD-04 Acessibilidade/performance | PASSA | Sem regressão de foco/contraste; CLS medido localmente onde nomeado acima, dentro de 0,1. |
+| AUD-05 Front-end/console | PASSA (mantido) | Console sem erro novo na verificação local renderizada. |
+| AUD-06 Back-end/API/dados/segurança | PASSA (mantido) | Nenhum contrato, dado ou superfície de segurança alterado. |
+| AUD-07 Full-stack/contratos | PASSA (mantido) | Suíte local verde; nenhum contrato alterado. |
+| AUD-08 Arsenal/referências | PASSA (mantido) | Referências e identidade registradas nas seções anteriores, preservadas. |
+| AUD-09 Cético independente | PASSA (mantido) | Medição repetida após a correção na largura que falhou e nas demais; segunda verificação da auditoria das 05:30 confere o resultado publicado. |
