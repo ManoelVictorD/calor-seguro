@@ -16,10 +16,10 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Acessibilidade | evidência | axe-core 4.14.1 real (0 critical/serious) na suite/job CI — onda 6 |
 | Visual/regressão | evidência | snapshot estrutural visual-regression versionado + teste — onda 6 (screenshot pixel segue GAP) |
 | Performance | evidência | performance budget em bytes com teto ratchet no CI — onda 6 |
-| Carga | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
-| Estresse | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
-| Soak | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
-| Spike | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
+| Carga | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: carga sustentada local com p95 e erro medidos sobre o artefato servido localmente |
+| Estresse | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: estresse além da carga esperada sem erro 5xx sobre o artefato servido localmente |
+| Soak | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: soak repetido com memória limitada sobre o artefato servido localmente |
+| Spike | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: pico súbito simultâneo e recuperação sobre o artefato servido localmente |
 | Segurança SAST | evidência | CodeQL/Semgrep bloqueante no CI (A3/A19) |
 | Segurança DAST | evidência | OWASP ZAP baseline no CI (A43) |
 | Segurança IAST | N/A | sem runtime instrumentável em produção (sem servidor hospedado próprio) |
@@ -30,24 +30,24 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Mutação | evidência | mutacao dirigida 3 mutantes, break 100, no CI — onda 6 |
 | Property-based | evidência | property-based na suíte |
 | Snapshot | evidência | snapshot estrutural da pagina versionado — onda 6 |
-| Compatibilidade | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
-| Dispositivo | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
-| Responsivo | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Offline/PWA | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Compatibilidade | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: versão declarada (engines/requires-python) conferida contra a versão que o CI realmente executa |
+| Dispositivo | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: viewport, breakpoints/fluid no CSS e alvo de toque da página principal |
+| Responsivo | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: viewport, breakpoints/fluid no CSS e alvo de toque da página principal |
+| Offline/PWA | N/A | produto não é PWA instalável (sem manifest/service worker) e não promete uso offline; falha de rede tratada na camada de caos/resiliência quando há fetch |
 | Migração/dados | N/A | sem banco de dados persistente |
 | Backup/restore | N/A | sem dados persistentes do usuário para restaurar |
-| Caos/resiliência | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
+| Caos/resiliência | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: injeção de falha: servidor que trava/recusa, timeout do cliente e recuperação na chamada seguinte |
 | Observabilidade | evidência | uptime/health/log sem PII (A11/A28) |
 | Aceitação/UAT | evidência | critérios e demo no README; revisão do Manoel pós-publicação |
 | Regressão | evidência | suíte completa a cada push/PR no CI |
 | Smoke/sanidade | evidência | uptime/smoke pós-deploy (A28) |
 | Exploratório | evidência | sessão exploratória da auditoria quíntupla 14/12/2026 (frentes 1–5, cético A54) |
-| i18n | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| i18n | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: locale pt-BR (moeda/data/fuso America/Sao_Paulo), lang e charset da página |
 | Usabilidade | evidência | interface demo testável (regra 20) |
 | Conformidade LGPD | evidência | THREAT-MODEL + minimização (B7/catálogo linha 29) |
-| Firmware/HIL | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
+| Firmware/HIL | evidência | teste host-in-the-loop novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts (simulador com traços de sensor) + Unity/build ESP32 no CI; HIL em hardware físico segue aberto nomeado no ESP-09 (docs/ESPECIALISTAS.md) até 2026-12-28 |
 
-GAPs abertos nesta data (revisado 15/12/2026): Acessibilidade, Visual/regressão, Performance, Carga, Estresse, Soak, Spike, Mutação, Compatibilidade, Dispositivo, Responsivo, Offline/PWA, Caos/resiliência, i18n, Firmware/HIL.
+GAPs abertos nesta data: nenhum (resolução ESP-14 2026-12-21; ver seção abaixo).
 
 ## Elevação onda 6 — 16/12/2026 (piso v2.28, regras 46-48, F61-F71)
 
@@ -57,3 +57,8 @@ Snapshot local: coleta por tarball do HEAD remoto + .git sincronizado em
 ~/workspace/github-repos após o push (verificação piso-*).
 Restante honesto: GAPs das demais camadas seguem abertos com dono/prazo;
 screenshot pixel, pentest, dispositivo e responsivo não são declarados.
+
+## Resolução ESP-14 QA — 2026-12-21 (ordem do Manoel: tudo integral)
+
+Linhas GAP fechadas nesta passada: 11 (10 com teste novo executando no CI, 0 com evidência real já existente citada na linha, 1 N/A justificado por superfície inexistente). Nenhuma linha virou evidência sem teste executando ou artefato/job citado.
+Firmware/HIL: host-in-the-loop novo no simulador + Unity/build ESP32 no CI; HIL em hardware físico segue aberto nomeado no ESP-09 até 2026-12-28, sem declaração de conformidade física.
