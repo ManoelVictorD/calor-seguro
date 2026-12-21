@@ -4,6 +4,6 @@
     "web/index.html",
     "simulator/src"
   ],
-  "maxBytes": 68525,
-  "nota": "medido 59587 bytes em 16/12/2026 +15% ratchet; meta: reduzir"
+  "maxBytes": 52813,
+  "nota": "medido 45924 bytes de UI (sem arquivos .test.) em 21/12/2026 +15% ratchet; meta: reduzir. Medicao anterior somava testes e o harness A132 estourou o teto sem mudar a UI"
 }

@@ -48,7 +48,10 @@ describe('elevacao onda 6 — axe, visual, performance, innerHTML', () => {
     let total = 0;
     const soma = (caminho: string): void => {
       const st = statSync(caminho);
-      if (st.isFile()) { total += st.size; return; }
+      // Bytes da UI: arquivo de teste nao vai para o navegador e nao
+      // conta no orcamento (o harness A132 de 20/12/2026 estourou o
+      // teto sem mudar a UI). Teto recalibrado para a mesma medicao.
+      if (st.isFile()) { if (!/\.test\./.test(caminho)) total += st.size; return; }
       for (const nome of readdirSync(caminho)) soma(`${caminho}/${nome}`);
     };
     for (const rel of cfg.paths) soma(new URL(`../../${rel}`, import.meta.url).pathname);
