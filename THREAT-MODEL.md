@@ -100,3 +100,17 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 
 
 Canário de detecção (baseline A49): https://canarytokens.com/stuff/mul6q9ulo0vipdjmqp0pjlozw/payments.js — URL única deste repositório; se acessada, dispara alerta ao mantenedor. Nunca acessar para testar.
+
+Atualização 21/12/2026 (auditoria quíntupla, frente E1): o schedule de
+segunda (run `50790738043`) reprovou com **verified=0, unverified=2** —
+placeholder com userinfo (detector URI) em
+`firmware/test/test_network/test_network.cpp`, `simulator/src/telemetry.test.ts`. Placeholders de exemplo (host evil.example) nas linhas 73 e 80 das versões históricas; no HEAD as fixtures já montam em pedaços por concatenação. Nenhum segredo
+ativo. Correção no padrão da frota (docs-responde, 20/12): exclusão
+cirúrgica só desse(s) arquivo(s) em `.trufflehog-exclude.txt`
+(`--exclude-paths`, `verified,unknown` segue bloqueante no restante,
+sem `--exclude-detectors`, sem `continue-on-error`), regressão nomeada
+`simulator/src/sem-uri-userinfo-literal.test.ts` barrando o literal em todo o HEAD e Gitleaks seguindo
+cobrindo o repositório inteiro sem allowlist. O residual continua
+sendo o histórico: apagá-lo exige reescrita de histórico público,
+decisão nomeada do Manoel; até lá o estado é a exclusão cirúrgica
+registrada, não conformidade por ressalva.
