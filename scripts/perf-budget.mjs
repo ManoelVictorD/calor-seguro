@@ -8,7 +8,9 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cfg = JSON.parse(readFileSync(join(raiz, 'scripts', 'perf-budget.json'), 'utf8'));
 function bytes(p) {
   const st = statSync(p);
-  if (st.isFile()) return st.size;
+  // Bytes da UI: arquivo de teste nao vai para o navegador e nao conta
+  // no orcamento (mesma medicao de simulator/src/elevacao.test.ts).
+  if (st.isFile()) return /\.test\./.test(p) ? 0 : st.size;
   return readdirSync(p).reduce((s, n) => s + bytes(join(p, n)), 0);
 }
 let total = 0;
