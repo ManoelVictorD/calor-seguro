@@ -106,3 +106,7 @@ comando em `docs/PROVISIONAMENTO-ESP09.md` e
 `tools/provisionar_hardware.sh`, que recusa sem hardware. Veredito
 ESP-09: PASSA no provado em software/CI; o físico está nomeado com
 prova, não como pendência de software.
+
+## ESP-20: runbook e taxa de queima (2026-12-22)
+
+Procedimento de incidente deste projeto em [`docs/RUNBOOK.md`](RUNBOOK.md): sintomas reais da stack, onde olhar logs, métricas e health, diagnóstico passo a passo, mitigação, rollback, alerta por taxa de queima do orçamento de erro do SLO de 99% (14,4x em 1 h/5 min e 6x em 6 h/30 min, com a tradução para a medição real do projeto), escalação e pós-incidente. Gate executável no CI em `tools/test_runbook_esp20.py` cobra as seções obrigatórias e os limiares numéricos.
