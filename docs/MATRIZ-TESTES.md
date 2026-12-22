@@ -14,7 +14,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Sistema | evidência | fluxo completo exercitado pela suíte + demo publicada |
 | E2E/UI | evidência | navegador real no CI (console silencioso A39/E2E) |
 | Acessibilidade | evidência | axe-core 4.14.1 real (0 critical/serious) na suite/job CI — onda 6 |
-| Visual/regressão | evidência | snapshot estrutural visual-regression versionado + teste — onda 6 (screenshot pixel segue GAP) |
+| Visual/regressão | evidência | job qa-visual em .github/workflows/ci.yml (check QA visual (3 viewports, axe, console-zero, estados) success no HEAD conferido em 2026-12-22) roda scripts/qa-visual.mjs, que captura desktop 1440, tablet 768 e mobile 390 e compara o screenshot desktop por pixel com tests/visual/baseline-1440.png, teto de diff de 4,5% em scripts/qa-visual.json; snapshot estrutural versionado segue como complemento |
 | Performance | evidência | performance budget em bytes com teto ratchet no CI — onda 6 |
 | Carga | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: carga sustentada local com p95 e erro medidos sobre o artefato servido localmente |
 | Estresse | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: estresse além da carga esperada sem erro 5xx sobre o artefato servido localmente |
@@ -47,7 +47,7 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Conformidade LGPD | evidência | THREAT-MODEL + minimização (B7/catálogo linha 29) |
 | Firmware/HIL | evidência | teste host-in-the-loop novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts (simulador com traços de sensor) + Unity/build ESP32 no CI; HIL em hardware físico segue aberto nomeado no ESP-09 (docs/ESPECIALISTAS.md) até 2026-12-28 |
 
-GAPs abertos nesta data: nenhum (resolução ESP-14 2026-12-21; ver seção abaixo).
+GAPs abertos nesta data: 1, o HIL em hardware físico da linha Firmware/HIL (nomeado no ESP-09, até 2026-12-28, fora do escopo visual da passada de 2026-12-22). A linha Visual/regressão não tem GAP, com gate pixel conferido em 2026-12-22.
 
 ## Elevação onda 6 — 16/12/2026 (piso v2.28, regras 46-48, F61-F71)
 
@@ -55,8 +55,7 @@ Pausa design 10:26 respeitada: nenhuma mudança visual/interface; axe/visual
 são testes sobre a UI existente. coverage simulator thresholds 93/89/95/96 (medido 96,9/92,9/100/99,2); mutacao dirigida 3 mutantes break 100; axe-core 4.14.1+jsdom no index web; visual-regression snapshot estrutural; perf budget web+simulator; innerHTML 1 ocorrencia interna ratchet (valores numericos/enum, sem dado externo); frescor N/A sem arquivos de dados; firmware HIL segue GAP.
 Snapshot local: coleta por tarball do HEAD remoto + .git sincronizado em
 ~/workspace/github-repos após o push (verificação piso-*).
-Restante honesto: GAPs das demais camadas seguem abertos com dono/prazo;
-screenshot pixel, pentest, dispositivo e responsivo não são declarados.
+Restante honesto atualizado em 2026-12-22 (frente C1 visual): screenshot pixel tem gate real citado na linha Visual/regressão. Dispositivo e responsivo constam como evidência nas linhas próprias e pentest consta como N/A justificado. Segue aberto só o HIL em hardware físico nomeado na linha Firmware/HIL, até 2026-12-28, fora do escopo visual desta passada.
 
 ## Resolução ESP-14 QA — 2026-12-21 (ordem do Manoel: tudo integral)
 
