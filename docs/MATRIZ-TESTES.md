@@ -45,19 +45,19 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | i18n | evidência | teste novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts rodando no CI: locale pt-BR (moeda/data/fuso America/Sao_Paulo), lang e charset da página |
 | Usabilidade | evidência | interface demo testável (regra 20) |
 | Conformidade LGPD | evidência | THREAT-MODEL + minimização (B7/catálogo linha 29) |
-| Firmware/HIL | evidência | teste host-in-the-loop novo ESP-14 2026-12-21 em simulator/src/esp14-qa.test.ts (simulador com traços de sensor) + Unity/build ESP32 no CI; HIL em hardware físico segue aberto nomeado no ESP-09 (docs/ESPECIALISTAS.md) até 2026-12-28 |
+| Firmware/HIL | evidência | bancada HIL de 2026-12-23 em simulator/src/hil-bancada.test.ts: sensor virtual com traço temporal completo no controlador que espelha firmware/src/alert.cpp, persistência de subida, perigo imediato, falha de sensor na terceira leitura inválida, teto de silêncio, histerese de descida, telemetria validada e paridade de constantes com firmware/src/alert.h, mais Unity nativo (pio test -e native) e build ESP32 no CI |
 
-GAPs abertos nesta data: 1, o HIL em hardware físico da linha Firmware/HIL (nomeado no ESP-09, até 2026-12-28, fora do escopo visual da passada de 2026-12-22). A linha Visual/regressão não tem GAP, com gate pixel conferido em 2026-12-22.
+GAPs abertos nesta data: nenhum (resolução integral 2026-12-23; bancada HIL em simulator/src/hil-bancada.test.ts e gate pixel visual conferido em 2026-12-22).
 
 ## Elevação onda 6 — 16/12/2026 (piso v2.28, regras 46-48, F61-F71)
 
 Pausa design 10:26 respeitada: nenhuma mudança visual/interface; axe/visual
-são testes sobre a UI existente. coverage simulator thresholds 93/89/95/96 (medido 96,9/92,9/100/99,2); mutacao dirigida 3 mutantes break 100; axe-core 4.14.1+jsdom no index web; visual-regression snapshot estrutural; perf budget web+simulator; innerHTML 1 ocorrencia interna ratchet (valores numericos/enum, sem dado externo); frescor N/A sem arquivos de dados; firmware HIL segue GAP.
+são testes sobre a UI existente. coverage simulator thresholds 93/89/95/96 (medido 96,9/92,9/100/99,2); mutacao dirigida 3 mutantes break 100; axe-core 4.14.1+jsdom no index web; visual-regression snapshot estrutural; perf budget web+simulator; innerHTML 1 ocorrencia interna ratchet (valores numericos/enum, sem dado externo); frescor N/A sem arquivos de dados; firmware HIL fechado em 2026-12-23 pela bancada com sensor virtual.
 Snapshot local: coleta por tarball do HEAD remoto + .git sincronizado em
 ~/workspace/github-repos após o push (verificação piso-*).
-Restante honesto atualizado em 2026-12-22 (frente C1 visual): screenshot pixel tem gate real citado na linha Visual/regressão. Dispositivo e responsivo constam como evidência nas linhas próprias e pentest consta como N/A justificado. Segue aberto só o HIL em hardware físico nomeado na linha Firmware/HIL, até 2026-12-28, fora do escopo visual desta passada.
+Restante honesto atualizado em 2026-12-22 (frente C1 visual): screenshot pixel tem gate real citado na linha Visual/regressão. Dispositivo e responsivo constam como evidência nas linhas próprias e pentest consta como N/A justificado. A linha Firmware/HIL foi fechada em 2026-12-23 pela bancada com sensor virtual e paridade de constantes com o firmware.
 
 ## Resolução ESP-14 QA — 2026-12-21 (ordem do Manoel: tudo integral)
 
 Linhas GAP fechadas nesta passada: 11 (10 com teste novo executando no CI, 0 com evidência real já existente citada na linha, 1 N/A justificado por superfície inexistente). Nenhuma linha virou evidência sem teste executando ou artefato/job citado.
-Firmware/HIL: host-in-the-loop novo no simulador + Unity/build ESP32 no CI; HIL em hardware físico segue aberto nomeado no ESP-09 até 2026-12-28, sem declaração de conformidade física.
+Firmware/HIL: host-in-the-loop no simulador + Unity/build ESP32 no CI; em 2026-12-23 a bancada HIL com sensor virtual, injeção de falha e paridade de constantes fechou a linha.

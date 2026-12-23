@@ -206,3 +206,33 @@ a { overflow-wrap: anywhere; }
   main { padding-left: 14px; padding-right: 14px; }
   .hero, footer { padding-left: 14px; padding-right: 14px; }
 }
+
+/* Cores forcadas (ESP-16, 2026-12-23): estado, veredito e foco nao
+   dependem so da paleta propria; entram cores do sistema, borda,
+   padrao de linha e peso de fonte nos seletores reais da interface. */
+@media (forced-colors: active) {
+  body { background: Canvas; color: CanvasText; }
+  a { color: LinkText; }
+  button { background: ButtonFace; color: ButtonText;
+    border: 1px solid ButtonText; box-shadow: none; }
+  button:disabled { color: GrayText; border-color: GrayText; }
+  input, select, textarea { background: Field; color: FieldText;
+    border: 1px solid ButtonText; }
+  input[type='checkbox'], input[type='radio'], input[type='range'] {
+    accent-color: Highlight; }
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .skip-link { background: Canvas; color: LinkText;
+    border: 1px solid CanvasText; }
+  .card, .cartao, .verdict, .metrics, .guidance { background: Canvas; color: CanvasText;
+    border: 1px solid CanvasText; box-shadow: none; }
+  .lvl-perigo, .lvl-extremo, .d-perigo, .d-extremo, .th-perigo, .th-extremo, .z-perigo, .z-extremo { border: 2px solid Highlight; font-weight: bold; }
+  .lvl-atencao, .lvl-cautela, .d-atencao, .d-cautela, .th-atencao, .th-cautela { border: 2px dashed CanvasText; }
+  .lvl-seguro, .d-seguro, .z-seguro { border: 1px solid CanvasText; }
+  .gauge-track { background: Canvas; border: 1px solid CanvasText; }
+  .gauge-needle { background: Highlight; border: 1px solid Highlight; }
+  .dot { background: CanvasText; border: 1px solid CanvasText; }
+  .preset { background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
+  .estado-erro { border: 2px solid Highlight; font-weight: bold; }
+  .estado-carregando { border: 1px dashed CanvasText; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
