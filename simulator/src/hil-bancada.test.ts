@@ -60,7 +60,10 @@ describe("bancada HIL com sensor virtual", () => {
 
   it("telemetria do laço valida e comando nunca desliga o alerta", () => {
     const controlador = new AlertController();
-    controlador.feed(42, 80, 0);
+    // Leitura extrema mas dentro da faixa de telemetria valida.
+    controlador.feed(36, 60, 0);
+    controlador.feed(36, 60, 60_000);
+    controlador.feed(36, 60, 120_000);
     const telemetria = parseTelemetry({
       deviceId: "calor-seguro-01",
       tempC: controlador.tempC,
