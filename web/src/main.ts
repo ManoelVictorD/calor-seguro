@@ -100,7 +100,7 @@ function renderCalculator(): string {
       <div><dt>Água a cada</dt><dd id="m-hyd">${hydrationIntervalMin(level)} min</dd></div>
       <div><dt>Pausa sugerida</dt><dd id="m-rest">${restMinutesPerHour(level)} min/hora</dd></div>
     </dl>
-    <p class="fine">* Estimativa sem globo nem sol direto — não é IBUTG medido nem substitui medição ocupacional certificada (NR-15/NHO-06).</p>
+    <p class="fine">* Estimativa sem globo nem sol direto, não é IBUTG medido nem substitui medição ocupacional certificada (NR-15/NHO-06).</p>
   </section>`;
 }
 
@@ -110,7 +110,7 @@ function chartSvg(): string {
     return `
   <section class="card estado-erro" data-estado="erro" role="alert" aria-labelledby="sim-erro-title">
     <h2 id="sim-erro-title">Erro: cenário desconhecido</h2>
-    <p>O cenário selecionado não existe neste painel — nenhum alerta é afirmado a partir dele.
+    <p>O cenário selecionado não existe neste painel, nenhum alerta é afirmado a partir dele.
     Volte ao cenário do dia de 40 °C em Minas para continuar.</p>
     <button type="button" class="preset" data-recuperar-cenario>Voltar ao cenário de Minas 40 °C</button>
   </section>`;
@@ -134,7 +134,7 @@ function chartSvg(): string {
   const alerts = result.alerts
     .map(
       (a) =>
-        `<li><strong>${Math.floor(a.minute / 60)}h${String(a.minute % 60).padStart(2, "0")}</strong> — ${escapeHtml(LEVEL_LABELS[a.level])} (índice ${fmt(a.heatIndexC)} °C)</li>`,
+        `<li><strong>${Math.floor(a.minute / 60)}h${String(a.minute % 60).padStart(2, "0")}</strong>, ${escapeHtml(LEVEL_LABELS[a.level])} (índice ${fmt(a.heatIndexC)} °C)</li>`,
     )
     .join("");
   return `
@@ -175,10 +175,10 @@ function render(): void {
   <header class="hero">
     <p class="kicker">ESP32 + SHT31 · alerta local · sem nuvem</p>
     <h1>Calor Seguro</h1>
-    <p class="lede">Minas chegou a <strong>40 °C</strong> com alerta vermelho de onda de calor — e quem
+    <p class="lede">Minas chegou a <strong>40 °C</strong> com alerta vermelho de onda de calor, e quem
     trabalha ou mora no calor extremo só percebe quando passa mal. O Calor Seguro mede temperatura e
     umidade <strong>onde a pessoa está</strong>, calcula o índice de calor e avisa em níveis
-    (LED + buzzer) a hora de hidratar, pausar e sair do calor — mesmo sem internet.</p>
+    (LED + buzzer) a hora de hidratar, pausar e sair do calor, mesmo sem internet.</p>
   </header>
   <main>
     ${renderCalculator()}
@@ -190,15 +190,15 @@ function render(): void {
         <thead><tr><th>Nível</th><th>Índice de calor</th><th>Aparelho</th><th>Orientação geral</th></tr></thead>
         <tbody>
           <tr><td><span class="dot d-seguro"></span>Seguro</td><td>abaixo de 26,7 °C</td><td>LED verde</td><td>Ritmo normal, água por perto.</td></tr>
-          <tr><td><span class="dot d-atencao"></span>Atenção</td><td>26,7–32,1 °C</td><td>LED amarelo</td><td>Água a cada 45 min; observar vulneráveis.</td></tr>
-          <tr><td><span class="dot d-cautela"></span>Cautela extrema</td><td>32,2–39,3 °C</td><td>LED amarelo piscando + buzzer</td><td>Água a cada 30 min; pausa 15 min/hora.</td></tr>
-          <tr><td><span class="dot d-perigo"></span>Perigo</td><td>39,4–51,6 °C</td><td>LED vermelho + buzzer</td><td>Parar esforço pesado; água a cada 15 min.</td></tr>
+          <tr><td><span class="dot d-atencao"></span>Atenção</td><td>26,7 a 32,1 °C</td><td>LED amarelo</td><td>Água a cada 45 min; observar vulneráveis.</td></tr>
+          <tr><td><span class="dot d-cautela"></span>Cautela extrema</td><td>32,2 a 39,3 °C</td><td>LED amarelo piscando + buzzer</td><td>Água a cada 30 min; pausa 15 min/hora.</td></tr>
+          <tr><td><span class="dot d-perigo"></span>Perigo</td><td>39,4 a 51,6 °C</td><td>LED vermelho + buzzer</td><td>Parar esforço pesado; água a cada 15 min.</td></tr>
           <tr><td><span class="dot d-extremo"></span>Perigo extremo</td><td>51,7 °C ou mais</td><td>LED vermelho piscando + buzzer</td><td>Parar tudo, local fresco; sintomas = 192.</td></tr>
         </tbody>
       </table>
       </div>
       <p class="fine">Subida para perigo é imediata; atenção/cautela exigem 2 min de persistência e a
-      descida tem histerese de 1 °C — o alerta não pisca na fronteira nem dispara por pico de sensor.
+      descida tem histerese de 1 °C, o alerta não pisca na fronteira nem dispara por pico de sensor.
       Sensor com falha vira alerta próprio: leitura inválida nunca é tratada como "seguro".</p>
     </section>
     <section class="card" aria-labelledby="build-title">
