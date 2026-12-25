@@ -110,3 +110,40 @@ prova, não como pendência de software.
 ## ESP-20: runbook e taxa de queima (2026-12-22)
 
 Procedimento de incidente deste projeto em [`docs/RUNBOOK.md`](RUNBOOK.md): sintomas reais da stack, onde olhar logs, métricas e health, diagnóstico passo a passo, mitigação, rollback, alerta por taxa de queima do orçamento de erro do SLO de 99% (14,4x em 1 h/5 min e 6x em 6 h/30 min, com a tradução para a medição real do projeto), escalação e pós-incidente. Gate executável no CI em `tools/test_runbook_esp20.py` cobra as seções obrigatórias e os limiares numéricos.
+
+## ESP-08 a ESP-14, passada de 2026-12-25 (baseline A175)
+
+HEAD base conferido local e remoto antes da aplicacao: `2b945a5d5e9a5c5bd13666a4097dda5452635518`.
+Veredito por disciplina, com referencia, decisao e evidencia. N/A so por
+superficie inexistente nomeada, nunca por improbabilidade.
+
+- **ESP-08 Abertura externa validada: N/A.** Sem aplicativo desktop e sem
+  Electron neste repositorio, nao ha `shell.openExternal` nem abertura de
+  destino externo pelo sistema operacional para validar. Referencia da
+  pratica: documentacao de seguranca do Electron.
+- **ESP-09 Divulgacao de vulnerabilidade IoT: PASSA.** firmware ESP32 real em `firmware/`; politica publica de divulgacao em `SECURITY.md` com contato nomeado, resposta em ate 7 dias e correcao prioritaria para falha que suprima alerta, no espirito da ETSI EN 303 645 clausula 5.2.
+- **ESP-10 Comando de incidente: PASSA.** Secao de comando de incidente
+  com comandante, operacoes e comunicacao nomeados e documento vivo do
+  estado acrescentada a `INCIDENT-RESPONSE.md`, especifica do cenario deste projeto.
+  Referencia: Google SRE Workbook.
+- **ESP-11 Injecao no cabecalho Host: N/A.** aparelho local sem hospedagem virtual, sem link absoluto gerado para fora, sem cache compartilhado e sem redefinicao de senha; webhook local validado por destino nomeado.
+  Referencia: OWASP WSTG-INPV-17.
+- **ESP-12 Configuracao segura por padrao: PASSA.** Linha de base por
+  ajuste conferida contra o codigo nesta data, na tabela abaixo.
+  Referencia: NIST SSDF PW.9.
+- **ESP-13 Direitos do titular sem custo: PASSA.** Secao de direitos do
+  artigo 18 da LGPD com canal nomeado, sem custo e registro acrescentada
+  a `PRIVACY.md`, especifica do dado deste projeto.
+- **ESP-14 Tabela de decisao: PASSA.** Teste executavel novo em
+  `simulator/src/tabela-decisao-esp14.test.ts` exercendo as colunas viaveis da regra central: nivel de alerta por indice de calor e validade da leitura (`levelFor`).
+  Cobertura medida pelas colunas da tabela declarada no proprio teste,
+  sem coluna viavel de fora. Referencia: ISTQB, tecnica de tabela de
+  decisao, secao 4.2.3.
+
+### Linha de base de configuracao segura por padrao (ESP-12)
+
+| Ajuste | Valor por padrao conferido | Motivo |
+| --- | --- | --- |
+| CSP do simulador (`web/index.html`) | `default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'` | simulador nao chama rede |
+| Limiares de calor (`simulator/src/heat.ts`) | atencao 26,7, cautela extrema 32,2, perigo 39,4 e perigo extremo 51,7 graus de indice de calor, histerese de 1,0 grau | alerta local mesmo sem internet |
+| Silencio do alerta (`simulator/src/alert.ts`) | silencio maximo de 30 minutos e de 10 minutos no nivel extremo por padrao | alerta critico nao fica mudo |
