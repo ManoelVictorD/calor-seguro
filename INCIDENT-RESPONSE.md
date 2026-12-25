@@ -25,19 +25,42 @@ tempo registrados no relatório da auditoria). Próximo: até 2027-03-14.
 
 ## Comando de incidente (ESP-10, 2026-12-25)
 
-Referencia: Google SRE Workbook, gestao de incidente com papeis nomeados.
-Cenario deste projeto: alerta de calor suprimido no aparelho, credencial vazada ou firmware adulterado em galpao ou residencia.
+O Calor Seguro mede temperatura e umidade onde a pessoa está, calcula o
+índice de calor pela regressão de Rothfusz e acende LED e buzzer por
+níveis, mesmo sem internet. É auxílio de percepção de risco, não
+dispositivo médico nem medição ocupacional certificada. Incidente é o
+alerta falhar em silêncio num galpão ou numa casa quente, o índice sair
+errado ou credencial do aparelho vazar. Papéis nomeados na linha do
+Google SRE Workbook, com a segurança de quem está no calor em primeiro
+lugar.
 
-- **Comandante do incidente:** Manoel Victor Duarte, mantenedor. Decide
-  conter, reverter ou despublicar, e declara o fim do incidente. Se ele
-  estiver indisponivel, ninguem publica correcao em nome do projeto: o
-  estado seguro e conter e aguardar, nunca improvisar publicacao.
-- **Operacoes:** quem executa a contencao e a correcao, hoje o proprio
-  mantenedor com apoio da Poti. Registra cada acao com horario e HEAD.
-- **Comunicacao:** quem avisa quem reportou e, se houver dado de terceiro
-  envolvido, prepara a comunicacao devida. Hoje o mantenedor, pelo canal
-  do `SECURITY.md`, sem prometer prazo que nao possa cumprir.
-- **Documento vivo do estado:** uma unica nota do incidente com sintoma,
-  alcance, decisoes, horarios e HEAD afetado e corrigido, atualizada a
-  cada mudanca de estado ate o encerramento. Sem documento vivo, o
-  incidente nao esta sob comando.
+O sinal que declara o incidente é verificável na bancada: a 40 °C com
+30% de umidade o índice precisa ficar perto de 43,1 °C, e divergência
+clara desse caso de referência, nível de alerta que não sobe quando a
+faixa muda, sensor SHT31 travado ou leitura que não acompanha um
+termômetro de conferência abrem o caso na hora. Também abre relato para
+victorduarterabelo@gmail.com com o assunto `[calor-seguro] vulnerabilidade`,
+principalmente se descrever supressão de alerta, que tem correção
+prioritária conforme o `SECURITY.md`.
+
+Comandante do incidente: Manoel Victor Duarte, que decide retirar o
+aparelho de uso, desligar MQTT e webhook ou publicar firmware corrigido.
+Operações: o mantenedor com apoio da Pôti, conferindo sensor, cálculo,
+faixas de alerta e registros, e preparando a correção com o caso de
+referência como teste. Comunicação: o mantenedor, respondendo em até
+sete dias a quem relatou e avisando quem usa o aparelho de que, até a
+prova de volta, o silêncio do buzzer não significa ambiente seguro;
+sintoma de insolação pede atendimento, não espera pelo aparelho.
+
+Contenção começa fora do código: tratar o ambiente como sem alerta,
+hidratar, pausar e sair do calor pela orientação prática, e medir com
+outro instrumento. Depois desliga-se o que é opcional, troca-se
+credencial vazada no roteador ou no broker, pois segredo vive só em
+`firmware/src/secrets.h` fora do git, e regrava-se firmware íntegro
+conhecido. A reversão exige o caso de referência fechando, LED e buzzer
+respondendo em cada faixa e leitura acompanhando o termômetro.
+
+Documento vivo do estado: nota única com leituras do sensor e do
+termômetro, índice calculado, faixa esperada e observada, versão do
+firmware, horários, decisão do comandante e provas de bancada,
+atualizada até o encerramento.
