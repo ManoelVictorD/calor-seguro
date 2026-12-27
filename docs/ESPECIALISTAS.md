@@ -147,3 +147,18 @@ superficie inexistente nomeada, nunca por improbabilidade.
 | CSP do simulador (`web/index.html`) | `default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'` | simulador nao chama rede |
 | Limiares de calor (`simulator/src/heat.ts`) | atencao 26,7, cautela extrema 32,2, perigo 39,4 e perigo extremo 51,7 graus de indice de calor, histerese de 1,0 grau | alerta local mesmo sem internet |
 | Silencio do alerta (`simulator/src/alert.ts`) | silencio maximo de 30 minutos e de 10 minutos no nivel extremo por padrao | alerta critico nao fica mudo |
+
+## ESP-15 a ESP-21 em 2026-12-27
+
+Revisao das sete praticas na pagina do indice de calor com sensor e
+simulador. Nenhuma imagem de conteudo aparece na interface, portanto
+nao ha srcset para declarar (ESP-15 N/A). O titulo resume a promessa de
+avisar antes de o calor derrubar (ESP-16). Cinco capturas vazias do
+roteiro visual ganharam justificativa individual: injecao de estilo,
+espera de fontes, espera de texto, espera de sumico e navegacao do
+estado de erro (ESP-17). O .env.example novo reune navegador, pasta de
+capturas e chaves do firmware sem valor real (ESP-18). A revisao de
+dependencias no pull request reprova severidade alta, lida no workflow
+(ESP-19). O SLO define chamado humano para classificacao de risco
+errada (ESP-20). O indice segue a formula de Rothfusz, sem modelo
+treinado (ESP-21 N/A).
